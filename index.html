@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Flask - The Perfect Hydration Companion</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        section {
+            min-height: 100vh;
+            scroll-margin-top: 100px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .navbar-links a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            color: #80a0e0;
+            text-shadow: 0 0 10px rgba(128, 160, 224, 0.5);
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #ffffff;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        .hero {
+            padding-top: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+
+        .hero-logo {
+            width: 150px;
+            height: 150px;
+            border-radius: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(128, 160, 224, 0.2);
+        }
+
+        .hero-title {
+            font-size: 72px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #80a0e0 0%, #a0a0e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        .download-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .download-buttons img {
+            height: 50px;
+            transition: transform 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .download-buttons img:hover {
+            transform: scale(1.05);
+        }
+
+        .features {
+            background: #16213e;
+            padding: 80px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .features-title {
+            font-size: 48px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 60px;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(128, 160, 224, 0.3);
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .carousel {
+            position: relative;
+            width: 280px;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            width: 280px;
+            height: auto;
+            max-height: 580px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .carousel-slide img {
+            width: 100%;
+            height: auto;
+            max-height: 580px;
+            object-fit: contain;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            z-index: 10;
+            pointer-events: auto;
+        }
+
+        .carousel-slide.prev {
+            opacity: 0.6;
+            transform: translate(-130%, -50%) scale(0.8) rotateY(25deg);
+            z-index: 5;
+        }
+
+        .carousel-slide.next {
+            opacity: 0.6;
+            transform: translate(30%, -50%) scale(0.8) rotateY(-25deg);
+            z-index: 5;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .carousel-nav:hover {
+            background: rgba(128, 160, 224, 0.3);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .carousel-prev {
+            left: -100px;
+        }
+
+        .carousel-next {
+            right: -100px;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #80a0e0;
+            box-shadow: 0 0 15px rgba(128, 160, 224, 0.5);
+        }
+
+        .mission {
+            padding: 100px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+
+        .mission-text {
+            font-size: 42px;
+            font-weight: 600;
+            max-width: 800px;
+            line-height: 1.4;
+            color: #ffffff;
+        }
+
+        .mission-text .highlight {
+            color: #80a0e0;
+            text-shadow: 0 0 10px rgba(128, 160, 224, 0.3);
+        }
+
+        .founder {
+            padding: 100px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #16213e;
+        }
+
+        .founder-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .founder-label {
+            font-size: 14px;
+            color: #80a0e0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .founder-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            border: 4px solid #80a0e0;
+            box-shadow: 0 0 30px rgba(128, 160, 224, 0.3);
+        }
+
+        .founder-name {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .founder-bio {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .download-cta {
+            padding: 100px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+
+        .cta-headline {
+            font-size: 48px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #80a0e0 0%, #a0a0e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-subtitle {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 40px;
+            max-width: 500px;
+        }
+
+        .footer {
+            background: #16213e;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+        }
+
+        .footer-contact {
+            color: #80a0e0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-contact:hover {
+            text-shadow: 0 0 10px rgba(128, 160, 224, 0.5);
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .navbar-links {
+                display: none;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hero-title {
+                font-size: 36px;
+            }
+
+            .carousel-slide img {
+                max-width: 240px;
+                max-height: 50vh;
+            }
+
+            .carousel-prev {
+                left: -50px;
+            }
+
+            .carousel-next {
+                right: -50px;
+            }
+
+            .download-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .features-title {
+                font-size: 32px;
+            }
+
+            .mission-text {
+                font-size: 28px;
+            }
+
+            .cta-headline {
+                font-size: 32px;
+            }
+
+            .founder-name {
+                font-size: 28px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <img src="logo.png" alt="Smart Flask" class="navbar-logo">
+            <span class="navbar-title">Smart Flask</span>
+        </div>
+        <div class="navbar-links">
+            <a href="#hero" class="active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#founder">About</a>
+            <a href="#download-cta">Download</a>
+        </div>
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section id="hero" class="hero">
+        <img src="logo.png" alt="Smart Flask" class="hero-logo animate-on-scroll">
+        <h1 class="hero-title animate-on-scroll">Smart Flask</h1>
+        <p class="hero-tagline animate-on-scroll">Track your hydration seamlessly with your IoT-enabled water flask companion</p>
+        <div class="download-buttons animate-on-scroll">
+            <a href="https://apps.apple.com/us/app/smart-flask/id6670409765" target="_blank">
+                <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on App Store">
+            </a>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <h2 class="features-title animate-on-scroll">SEE IT IN ACTION</h2>
+        <div class="carousel-container">
+            <div class="carousel">
+                <div class="carousel-slide active">
+                    <img src="appSS/screenshot1.png" alt="Smart Flask Screenshot 1">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot2.png" alt="Smart Flask Screenshot 2">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot3.png" alt="Smart Flask Screenshot 3">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot4.png" alt="Smart Flask Screenshot 4">
+                </div>
+                <div class="carousel-slide">
+                    <img src="appSS/screenshot5.png" alt="Smart Flask Screenshot 5">
+                </div>
+            </div>
+            <button class="carousel-nav carousel-prev">‹</button>
+            <button class="carousel-nav carousel-next">›</button>
+            <div class="carousel-dots">
+                <div class="dot active" data-slide="0"></div>
+                <div class="dot" data-slide="1"></div>
+                <div class="dot" data-slide="2"></div>
+                <div class="dot" data-slide="3"></div>
+                <div class="dot" data-slide="4"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mission" class="mission">
+        <p class="mission-text animate-on-scroll">
+            Transforming <span class="highlight">hydration habits</span> through innovative IoT technology. 
+            Smart Flask makes staying hydrated <span class="highlight">effortless and intelligent</span>.
+        </p>
+    </section>
+
+    <section id="founder" class="founder">
+        <div class="founder-card animate-on-scroll">
+            <div class="founder-label">MEET THE FOUNDER</div>
+            <img src="logo.png" alt="Chloe Hsu" class="founder-image">
+            <h3 class="founder-name">Chloe Hsu</h3>
+            <p class="founder-bio">
+                A passionate student entrepreneur dedicated to building innovative solutions that make a real difference. 
+                Chloe combines her love for technology with a mission to improve everyday wellness through smart design.
+            </p>
+        </div>
+    </section>
+
+    <section id="download-cta" class="download-cta">
+        <h2 class="cta-headline animate-on-scroll">Ready to Get Started?</h2>
+        <p class="cta-subtitle animate-on-scroll">Join thousands of users who've transformed their hydration habits with Smart Flask</p>
+        <div class="download-buttons animate-on-scroll">
+            <a href="https://apps.apple.com/us/app/smart-flask/id6670409765" target="_blank">
+                <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on App Store">
+            </a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-brand">
+            <img src="logo.png" alt="Smart Flask" class="footer-logo">
+            <span>Smart Flask</span>
+        </div>
+        <div>
+            <a href="mailto:hello@codingmind.com" class="footer-contact">hello@codingmind.com</a>
+        </div>
+        <div class="footer-copyright">
+            © 2026 Smart Flask. Created by Chloe Hsu.
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Navigation active state
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.navbar-links a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                if (window.pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Carousel functionality
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.dot');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        function updateCarousel() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev', 'next');
+
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index === (currentSlide - 1 + totalSlides) % totalSlides) {
+                    slide.classList.add('prev');
+                } else if (index === (currentSlide + 1) % totalSlides) {
+                    slide.classList.add('next');
+                }
+            });
+            updateDots();
+        }
+
+        function updateDots() {
+            dots.forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        // Carousel navigation
+        document.querySelector('.carousel-next').addEventListener('click', nextSlide);
+        document.querySelector('.carousel-prev').addEventListener('click', prevSlide);
+
+        // Dot navigation
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                currentSlide = index;
+                updateCarousel();
+            });
+        });
+
+        // Auto-play
+        let autoPlay = setInterval(nextSlide, 4000);
+
+        // Pause on hover
+        const carouselContainer = document.querySelector('.carousel-container');
+        carouselContainer.addEventListener('mouseenter', () => clearInterval(autoPlay));
+        carouselContainer.addEventListener('mouseleave', () => {
+            autoPlay = setInterval(nextSlide, 4000);
+        });
+
+        // Initialize carousel
+        updateCarousel();
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
